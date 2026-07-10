@@ -1,0 +1,54 @@
+[Unit]
+Description=ume-management-core (REST + GraphQL mutations)
+Documentation=https://github.com/eortizs/ume-management-core-2026
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ume-manage
+Group=ume-manage
+
+WorkingDirectory=/home/UME/ume-management-core
+EnvironmentFile=/etc/ume/ume-manage.env
+
+# Run via the package's bundled tsx (TS source executed directly)
+ExecStart=/usr/bin/env /home/UME/ume-management-core/node_modules/.bin/tsx --tsconfig=/home/UME/ume-management-core/tsconfig.json /home/UME/ume-management-core/src/index.ts
+
+Restart=on-failure
+RestartSec=5s
+StartLimitInterval=2min
+StartLimitBurst=10
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=
+PrivateNetwork=false
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+MemoryDenyWriteExecute=false
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectProc=invisible
+
+LimitNOFILE=65536
+LimitNPROC=512
+TasksMax=2048
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ume-manage
+
+[Install]
+WantedBy=multi-user.target
